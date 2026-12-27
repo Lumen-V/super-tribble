@@ -1,15 +1,15 @@
 {
-  "name": "Порог Аркана — Таро и 2к10",
-  "version": "1.0.2",
+  "name": "Порог Аркана — 3D Кубики",
+  "version": "2.0.0",
   "manifest_version": 1,
-  "description": "Анимированная рука Таро (56+22 карты), цветные 2к10 Резонанс, ресурсы и синхронизация со столом.",
+  "description": "Физические 3D-кубики в деревянном лотке (как в Owlbear): цветные 2к10 Резонанс, авто-крит и сумма.",
   "author": "Порог Аркана",
   "icon": "/super-tribble/icon.svg",
   "action": {
-    "title": "Порог Аркана: Таро и 2к10",
+    "title": "Кубики — Порог Аркана",
     "icon": "/super-tribble/icon.svg",
     "popover": "/super-tribble/",
-    "width": 460,
-    "height": 760
+    "width": 356,
+    "height": 620
   }
 }
