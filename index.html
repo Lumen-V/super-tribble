@@ -169,8 +169,15 @@
           </button>
         </div>
 
-        <!-- Subtle Bottom Pool Info -->
-        <div id="poolLine" class="pool-line">Нажмите на кость слева</div>
+        <!-- Bottom Staged Pool + Roll Bar -->
+        <div class="pool-dock" id="poolDock">
+          <div id="poolLine" class="pool-line">Наберите кубики слева и нажмите «Бросить»</div>
+          <div id="stagedChips" class="staged-chips" hidden></div>
+          <div class="dock-actions" id="dockActions" hidden>
+            <button id="btnRollNow" class="roll-now-btn" title="Бросить все набранные кубики (Space)">Бросить</button>
+            <button id="btnClearPool" class="clear-pool-btn" title="Сбросить набор">✕</button>
+          </div>
+        </div>
 
         <!-- Peer Roll Toast -->
         <div id="peerToast" class="peer-toast" hidden></div>
@@ -185,6 +192,7 @@
           <div class="color-rows">
             <label class="crow"><input type="color" id="clrYav" value="#2e3239" /><span>Кость Яви</span></label>
             <label class="crow"><input type="color" id="clrIzn" value="#4c51bf" /><span>Кость Изнанки</span></label>
+            <label class="crow"><input type="color" id="clrAdv" value="#0f766e" /><span>Преим. / Помеха (3-я)</span></label>
             <label class="crow"><input type="color" id="clrOther" value="#32363e" /><span>Остальные (к4–к100)</span></label>
           </div>
         </div>
