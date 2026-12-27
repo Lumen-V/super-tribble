@@ -3,398 +3,228 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Порог Аркана — Таро и 2к10 Резонанс</title>
+  <title>Порог Аркана — 3D Кубики</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="brand">
-        <img src="icon.svg" alt="" class="brand-icon" />
-        <div class="brand-meta">
-          <div class="brand-title">Порог Аркана</div>
-          <div class="brand-sub" id="heroSummary">Йонас · Плетельщик ур. 4</div>
-        </div>
-      </div>
-      <div class="topbar-actions">
-        <span id="connBadge" class="conn-badge conn-local" title="Режим подключения">Локально</span>
-        <button id="btnAudio" class="icon-btn" title="Звук включён / выключен" aria-label="Звук">🔊</button>
-        <button id="btnExpand" class="icon-btn" title="Открыть крупнее / в новой вкладке" aria-label="Развернуть">⤢</button>
-      </div>
-    </header>
-
-    <!-- Live Broadcast Toast (from room players / own plays) -->
-    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
-
-    <!-- Compact Resource Strip -->
-    <section class="resource-strip" aria-label="Ресурсы героя">
-      <div class="res-pill res-za" title="Заряды Аркана (обнуляются после боя)">
-        <span class="res-label">ЗА</span>
-        <div class="res-ctrl">
-          <button data-res="za" data-d="-1" aria-label="Минус ЗА">−</button>
-          <strong id="valZa">1/5</strong>
-          <button data-res="za" data-d="1" aria-label="Плюс ЗА">+</button>
-        </div>
-      </div>
-      <div class="res-pill res-of" title="Очки Фокуса">
-        <span class="res-label">ОФ</span>
-        <div class="res-ctrl">
-          <button data-res="of" data-d="-1" aria-label="Минус ОФ">−</button>
-          <strong id="valOf">9/9</strong>
-          <button data-res="of" data-d="1" aria-label="Плюс ОФ">+</button>
-        </div>
-      </div>
-      <div class="res-pill res-hp" title="Очки Здоровья">
-        <span class="res-label">ОЗ</span>
-        <div class="res-ctrl">
-          <button data-res="hp" data-d="-1" aria-label="Минус ОЗ">−</button>
-          <strong id="valHp">28/28</strong>
-          <button data-res="hp" data-d="1" aria-label="Плюс ОЗ">+</button>
-        </div>
-      </div>
-      <div class="res-pill res-pn" id="pillPn" title="Психическое Напряжение / Предел Срыва">
-        <span class="res-label">ПН</span>
-        <div class="res-ctrl">
-          <button data-res="pn" data-d="-1" aria-label="Минус ПН">−</button>
-          <strong id="valPn">0/16</strong>
-          <button data-res="pn" data-d="1" aria-label="Плюс ПН">+</button>
-        </div>
-      </div>
-      <div class="res-pill res-anchor" title="Очки Якоря (макс. Ступень + 1)">
-        <span class="res-label">Якоря</span>
-        <div class="res-ctrl">
-          <button data-res="anchor" data-d="-1" aria-label="Минус Якорь">−</button>
-          <strong id="valAnchor">2/3</strong>
-          <button data-res="anchor" data-d="1" aria-label="Плюс Якорь">+</button>
-        </div>
-      </div>
-      <button id="btnMajorChip" class="major-chip" title="Открыть Старший Аркан">
-        <span class="major-chip-num" id="chipMajorNum">I</span>
-        <span class="major-chip-name" id="chipMajorName">Маг</span>
-        <span class="major-chip-rank" id="chipMajorRank">Р3</span>
+  <div class="shell" id="shell">
+    <!-- Left Vertical Sidebar (1:1 Owlbear layout) -->
+    <aside class="sidebar" aria-label="Выбор кубиков">
+      <!-- Style / Colors Button -->
+      <button id="btnPalette" class="side-btn style-btn" title="Цвета кубиков">
+        <span class="swatch-die" id="swatchDie">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <polygon points="18,3 32,12 27,31 9,31 4,12" fill="var(--swatch-a, #32363f)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>
+            <polygon points="18,3 24,16 18,31 12,16" fill="rgba(255,255,255,.12)"/>
+            <text x="18" y="21" text-anchor="middle" font-size="9" font-weight="800" fill="var(--swatch-ink, #f4f7fc)">10</text>
+          </svg>
+        </span>
       </button>
-    </section>
 
-    <!-- Navigation Tabs -->
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="hand" role="tab" aria-selected="true">🎴 Рука</button>
-      <button class="tab" data-tab="dice" role="tab" aria-selected="false">🎲 Кубики</button>
-      <button class="tab" data-tab="deck" role="tab" aria-selected="false">🃠 Колода</button>
-      <button class="tab" data-tab="log" role="tab" aria-selected="false">📜 Стол</button>
-    </nav>
+      <!-- Quick Dice Pool Icons -->
+      <div class="dice-buttons">
+        <button class="side-btn die-btn" data-roll="res2d10" title="Бросить 2к10 Резонанс (Явь + Изнанка)">
+          <svg viewBox="0 0 40 40" width="32" height="32">
+            <g transform="translate(-3 2)">
+              <polygon points="17,7 27,14 24,28 10,28 7,14" fill="var(--clr-yav, #353942)" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>
+              <text x="17" y="21" text-anchor="middle" font-size="8" font-weight="800" fill="var(--ink-yav, #fff)">0</text>
+            </g>
+            <g transform="translate(8 -3)">
+              <polygon points="17,7 27,14 24,28 10,28 7,14" fill="var(--clr-izn, #4b4e8f)" stroke="rgba(255,255,255,.6)" stroke-width="1.4"/>
+              <text x="17" y="21" text-anchor="middle" font-size="8" font-weight="800" fill="var(--ink-izn, #fff)">0</text>
+            </g>
+          </svg>
+        </button>
 
-    <!-- Main Scrollable Content -->
-    <main class="main-panels">
-      <!-- TAB 1: HAND & DECK -->
-      <section id="tab-hand" class="panel active">
-        <!-- Quick status bar -->
-        <div class="hand-meta-row">
-          <label class="toggle-chip" title="1 раз за раунд карта Профильной масти в Прямом положении стоит на 1 ЗА меньше">
-            <input type="checkbox" id="chkDiscount" checked />
-            <span>Скидка <b id="primarySuitName">Жезлы</b> (−1 ЗА)</span>
-          </label>
-          <div class="hand-quick-btns">
-            <button id="btnEndFight" class="mini-btn" title="Конец боя: ЗА→1, сброс счётчика перетасовок">Конец боя</button>
-            <button id="btnFullRest" class="mini-btn mini-btn-gold" title="Полный отдых: ОЗ и ОФ на макс., ПН −(4+ВОЛ), +1 Очко Якоря">Отдых</button>
-          </div>
-        </div>
+        <button class="side-btn die-btn" data-add="d4" title="Добавить к4">
+          <svg viewBox="0 0 36 36" width="29" height="29">
+            <polygon points="18,4 32,29 4,29" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="18" y1="4" x2="18" y2="29" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+            <circle cx="12" cy="24" r="0.9" fill="#fff" opacity=".6"/><circle cx="23" cy="21" r="0.8" fill="#fff" opacity=".5"/>
+            <text x="18" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#f1f5f9">4</text>
+          </svg>
+        </button>
 
-        <!-- Fanned Hand Table -->
-        <div class="felt-table" id="feltTable">
-          <div class="hand-stage-header">
-            <span id="handCountLabel">В руке: <b>0 / 4</b></span>
-            <span class="hand-hint">Нажмите на карту для выбора</span>
-          </div>
-          <div id="handFan" class="hand-fan" aria-label="Карты в руке"></div>
-          <div id="handEmpty" class="hand-empty">
-            <p>Рука пуста — возьмите стартовую руку или доберите карту из колоды.</p>
-          </div>
-        </div>
+        <button class="side-btn die-btn" data-add="d6" title="Добавить к6">
+          <svg viewBox="0 0 36 36" width="27" height="27">
+            <rect x="6" y="6" width="24" height="24" rx="4" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>
+            <circle cx="11" cy="11" r="0.9" fill="#fff" opacity=".55"/><circle cx="25" cy="25" r="0.9" fill="#fff" opacity=".5"/>
+            <text x="18" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#f1f5f9">6</text>
+          </svg>
+        </button>
 
-        <!-- Deck & Discard Controls -->
-        <div class="deck-dock">
-          <button id="btnDraw" class="deck-pile" title="Взять 1 карту из колоды (1 Манёвр)">
-            <div class="pile-stack" id="deckStack">
-              <div class="pile-card pile-card-3"></div>
-              <div class="pile-card pile-card-2"></div>
-              <div class="pile-card pile-card-1">
-                <span class="pile-sigil">✦</span>
-                <span class="pile-count" id="deckCount">16</span>
-              </div>
-            </div>
-            <span class="pile-label">Взять карту</span>
+        <button class="side-btn die-btn" data-add="d8" title="Добавить к8">
+          <svg viewBox="0 0 36 36" width="29" height="29">
+            <polygon points="18,3 32,18 18,33 4,18" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="18,3 27,22 9,22" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+            <circle cx="23" cy="14" r="0.9" fill="#fff" opacity=".55"/>
+            <text x="18" y="21" text-anchor="middle" font-size="11" font-weight="800" fill="#f1f5f9">8</text>
+          </svg>
+        </button>
+
+        <button class="side-btn die-btn" data-add="d10" title="Добавить к10">
+          <svg viewBox="0 0 36 36" width="29" height="29">
+            <polygon points="18,3 32,14 27,29 18,33 9,29 4,14" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="18,3 24,17 18,27 12,17" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+            <circle cx="11" cy="16" r="0.9" fill="#fff" opacity=".55"/>
+            <text x="18" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#f1f5f9">0</text>
+          </svg>
+        </button>
+
+        <button class="side-btn die-btn" data-add="d12" title="Добавить к12">
+          <svg viewBox="0 0 36 36" width="29" height="29">
+            <polygon points="18,3 28,7 33,17 28,28 18,33 8,28 3,17 8,7" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="18,10 25,15 22,23 14,23 11,15" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+            <text x="18" y="21" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f1f5f9">12</text>
+          </svg>
+        </button>
+
+        <button class="side-btn die-btn" data-add="d20" title="Добавить к20">
+          <svg viewBox="0 0 36 36" width="30" height="30">
+            <polygon points="18,3 31,10 31,26 18,33 5,26 5,10" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="18,9 26,23 10,23" fill="rgba(255,255,255,.09)" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+            <circle cx="24" cy="12" r="0.9" fill="#fff" opacity=".6"/><circle cx="11" cy="24" r="0.8" fill="#fff" opacity=".5"/>
+            <text x="18" y="21.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#f1f5f9">20</text>
+          </svg>
+        </button>
+
+        <button class="side-btn die-btn" data-add="d100" title="Добавить к100 (процентные)">
+          <svg viewBox="0 0 36 36" width="29" height="29">
+            <polygon points="18,3 32,14 27,29 18,33 9,29 4,14" fill="#32363e" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/>
+            <polygon points="18,3 24,17 18,27 12,17" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+            <text x="18" y="20" text-anchor="middle" font-size="8.5" font-weight="800" fill="#f1f5f9">00</text>
+          </svg>
+        </button>
+      </div>
+
+      <div class="side-divider"></div>
+
+      <!-- Minimal Utility Icons (1:1 Owlbear style) -->
+      <div class="tool-buttons">
+        <button id="btnVis" class="side-btn tool-btn" title="Видимость броска (всем в комнате / скрытый)">
+          <svg id="iconEye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <button id="btnMod" class="side-btn tool-btn" title="Модификатор (+/−)">
+          <span class="tool-txt" id="lblMod">+/−</span>
+        </button>
+
+        <button id="btnPs" class="side-btn tool-btn" title="Порог Сложности (ПС) для авто-успеха">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20l-4-4"/>
+            <path d="M11 8v6M8 11h6" stroke-width="1.6"/>
+          </svg>
+          <span class="mini-tag" id="tagPs" hidden>14</span>
+        </button>
+
+        <button id="btnAdv" class="side-btn tool-btn" title="Режим: Обычный / Преимущество (↑) / Помеха (↓)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 7h14"/>
+            <path d="M3 14l2-7 2 7a2.5 2.5 0 0 1-4 0Z"/>
+            <path d="M17 14l2-7 2 7a2.5 2.5 0 0 1-4 0Z"/>
+            <path d="M9 21h6"/>
+          </svg>
+          <span class="mini-tag" id="tagAdv" hidden>↑</span>
+        </button>
+
+        <button id="btnSound" class="side-btn tool-btn" title="Звук столкновений">
+          <svg id="iconSound" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity=".2"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Walnut Wooden Dice Tray -->
+    <main class="tray-frame">
+      <div class="tray-well" id="trayWell">
+        <canvas id="diceCanvas"></canvas>
+
+        <!-- Transparent Top HUD inside felt well -->
+        <div class="tray-hud-top">
+          <button id="btnReroll" class="hud-icon-btn" title="Перебросить">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 4v5h-5"/>
+            </svg>
           </button>
 
-          <div class="dock-center">
-            <button id="btnOpeningHand" class="btn-primary btn-sm">Стартовая рука (3)</button>
-            <button id="btnShuffle" class="btn-ghost btn-sm">Перетасовать сброс</button>
-            <div class="dock-note" id="shuffleNote">Перетасовка 1-я бесплатна</div>
+          <div class="total-wrap">
+            <div id="totalValue" class="total-value">—</div>
+            <div id="outcomeBadge" class="outcome-badge" hidden></div>
           </div>
 
-          <button id="btnOpenDiscard" class="deck-pile discard-pile" title="Посмотреть сброс">
-            <div class="pile-stack">
-              <div class="pile-card pile-discard">
-                <span class="pile-sigil">↺</span>
-                <span class="pile-count" id="discardCount">0</span>
-              </div>
-            </div>
-            <span class="pile-label">Сброс</span>
+          <button id="btnClear" class="hud-icon-btn" title="Очистить лоток">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
           </button>
         </div>
 
-        <!-- Active Major Arcana Mini Banner -->
-        <div class="major-banner" id="majorBanner">
-          <div class="major-banner-left">
-            <div class="major-roman" id="bannerMajorNum">I</div>
-            <div>
-              <div class="major-title" id="bannerMajorTitle">Маг · «Искусство претворения»</div>
-              <div class="major-sub" id="bannerMajorPhases">Ранг 3 · Искра + Резонанс</div>
-            </div>
-          </div>
-          <div class="major-banner-actions">
-            <button id="btnToggleMajorRev" class="mini-btn">Прямой</button>
-            <button id="btnInspectMajor" class="mini-btn mini-btn-gold">Карта</button>
-          </div>
-        </div>
-      </section>
+        <!-- Subtle Bottom Pool Info -->
+        <div id="poolLine" class="pool-line">Нажмите на кость слева</div>
 
-      <!-- TAB 2: COLORED DICE (2к10 РЕЗОНАНС) -->
-      <section id="tab-dice" class="panel">
-        <!-- Dice Stage -->
-        <div class="dice-arena" id="diceArena">
-          <div class="dice-arena-glow" id="diceGlow"></div>
-          <div class="dice-row" id="diceRow">
-            <!-- Rendered by JS: SVG d10 dice -->
-          </div>
-          <div class="dice-result-box" id="diceResultBox">
-            <div class="dice-outcome-tag" id="diceOutcomeTag">Готово к броску</div>
-            <div class="dice-math" id="diceMath">Выберите навык или бонус и нажмите «Бросить 2к10»</div>
-            <div class="dice-extra-actions" id="diceExtraActions"></div>
-          </div>
-        </div>
+        <!-- Peer Roll Toast -->
+        <div id="peerToast" class="peer-toast" hidden></div>
 
-        <!-- Roll Controls -->
-        <div class="card-box">
-          <div class="mode-seg" role="group" aria-label="Режим броска">
-            <button class="seg-btn" data-mode="dis">Помеха (3к10 ↓)</button>
-            <button class="seg-btn active" data-mode="normal">Обычный (2к10)</button>
-            <button class="seg-btn" data-mode="adv">Преимущество (3к10 ↑)</button>
-          </div>
-
-          <div class="form-grid-2">
-            <label class="field">
-              <span>Навык / проверка</span>
-              <select id="selSkill"></select>
-            </label>
-            <label class="field">
-              <span>Ситуац. бонус</span>
-              <input type="number" id="inpMod" value="0" min="-15" max="25" />
-            </label>
-          </div>
-
-          <div class="ps-row">
-            <span class="ps-title">ПС:</span>
-            <button class="ps-chip" data-ps="8">8</button>
-            <button class="ps-chip" data-ps="11">11</button>
-            <button class="ps-chip active" data-ps="14">14</button>
-            <button class="ps-chip" data-ps="17">17</button>
-            <button class="ps-chip" data-ps="20">20</button>
-            <button class="ps-chip" data-ps="23">23</button>
-            <input type="number" id="inpPs" class="ps-input" value="14" min="1" max="40" aria-label="Свой ПС" />
-          </div>
-
-          <button id="btnRoll2d10" class="btn-primary btn-roll">
-            🎲 Бросить <span id="rollBtnLabel">2к10 Резонанс</span>
-          </button>
-        </div>
-
-        <!-- Dice Color Customization -->
-        <div class="card-box">
-          <div class="box-title-row">
+        <!-- Floating Popovers -->
+        <div id="popColors" class="pop-card" hidden>
+          <div class="pop-head">
             <span>Цвета кубиков</span>
-            <div class="palette-row" id="paletteRow"></div>
+            <button class="pop-x" data-close="popColors">✕</button>
           </div>
-          <div class="color-pickers">
-            <label class="cpick">
-              <input type="color" id="clrYav" value="#f2c96b" />
-              <span>Кость Яви</span>
-            </label>
-            <label class="cpick">
-              <input type="color" id="clrIzn" value="#6366f1" />
-              <span>Кость Изнанки</span>
-            </label>
-            <label class="cpick">
-              <input type="color" id="clrExtra" value="#14b8a6" />
-              <span>3-я кость</span>
-            </label>
+          <div class="preset-swatches" id="presetSwatches"></div>
+          <div class="color-rows">
+            <label class="crow"><input type="color" id="clrYav" value="#2e3239" /><span>Кость Яви</span></label>
+            <label class="crow"><input type="color" id="clrIzn" value="#4c51bf" /><span>Кость Изнанки</span></label>
+            <label class="crow"><input type="color" id="clrOther" value="#32363e" /><span>Остальные (к4–к100)</span></label>
           </div>
         </div>
 
-        <!-- Polyhedral Damage / Utility Dice -->
-        <div class="card-box">
-          <div class="box-title-row">
-            <span>Свободные кости (урон, лечение, Таро)</span>
-            <div class="poly-cfg">
-              <input type="number" id="inpPolyCount" value="1" min="1" max="8" class="mini-num" aria-label="Кол-во костей" />
-              <span>×</span>
-              <input type="color" id="clrPoly" value="#f97316" class="mini-color" title="Цвет свободных костей" />
-            </div>
+        <div id="popMod" class="pop-card pop-sm" hidden>
+          <div class="pop-head">
+            <span>Модификатор</span>
+            <button class="pop-x" data-close="popMod">✕</button>
           </div>
-          <div class="poly-btns">
-            <button class="poly-btn" data-sides="4">к4</button>
-            <button class="poly-btn" data-sides="6">к6</button>
-            <button class="poly-btn" data-sides="8">к8</button>
-            <button class="poly-btn" data-sides="10">к10</button>
-            <button class="poly-btn" data-sides="12">к12</button>
-            <button class="poly-btn" data-sides="20">к20</button>
+          <div class="stepper">
+            <button id="modMinus">−</button>
+            <input id="inpMod" type="number" value="0" min="-20" max="40" />
+            <button id="modPlus">+</button>
           </div>
-          <div id="polyResult" class="poly-result"></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: DECKBUILDER & MAJOR ARCANA -->
-      <section id="tab-deck" class="panel">
-        <!-- Preset Loader -->
-        <div class="card-box">
-          <div class="box-title-row"><span>Быстрые готовые герои</span></div>
-          <div class="preset-row" id="presetRow"></div>
-        </div>
-
-        <!-- Major Arcana Manager -->
-        <div class="card-box">
-          <div class="box-title-row">
-            <span>Ключевой Старший Аркан</span>
-            <span id="majorUnlockBadge" class="tiny-badge">Искра · Резонанс</span>
-          </div>
-          <div class="form-grid-2">
-            <label class="field">
-              <span>Аркан (22 карты)</span>
-              <select id="selMajor"></select>
-            </label>
-            <label class="field">
-              <span>Ранг Постижения (1–5)</span>
-              <select id="selMajorRank">
-                <option value="1">Ранг 1 — Искра</option>
-                <option value="2">Ранг 2 — Искра (+1 проверка)</option>
-                <option value="3">Ранг 3 — Резонанс</option>
-                <option value="4">Ранг 4 — Резонанс (−1 ПН/сцену)</option>
-                <option value="5">Ранг 5 — Венец</option>
-              </select>
-            </label>
+          <div class="quick-grid">
+            <button data-setmod="0">0</button>
+            <button data-setmod="2">+2</button>
+            <button data-setmod="4">+4</button>
+            <button data-setmod="6">+6</button>
+            <button data-setmod="8">+8</button>
+            <button data-setmod="10">+10</button>
           </div>
         </div>
 
-        <!-- Minor Arcana Deckbuilder -->
-        <div class="card-box">
-          <div class="box-title-row">
-            <span>Боевая Колода (12–20 карт)</span>
-            <span id="deckValidBadge" class="tiny-badge valid">16 / 20</span>
+        <div id="popPs" class="pop-card pop-sm" hidden>
+          <div class="pop-head">
+            <span>Порог Сложности (ПС)</span>
+            <button class="pop-x" data-close="popPs">✕</button>
           </div>
-          <div class="suit-counters" id="suitCounters"></div>
-          <div class="filter-bar">
-            <button class="f-pill active" data-suit="all">Все</button>
-            <button class="f-pill" data-suit="wands">Жезлы</button>
-            <button class="f-pill" data-suit="cups">Кубки</button>
-            <button class="f-pill" data-suit="swords">Мечи</button>
-            <button class="f-pill" data-suit="pentacles">Пентакли</button>
-            <button class="f-pill" data-suit="in">В колоде</button>
-          </div>
-          <input type="search" id="inpCardSearch" class="search-inp" placeholder="Поиск карты по названию или эффекту…" />
-          <div id="catalogList" class="catalog-list"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: TABLE FEED & HERO SHEET -->
-      <section id="tab-log" class="panel">
-        <div class="card-box">
-          <div class="box-title-row">
-            <span>Персонаж</span>
-            <label class="toggle-chip">
-              <input type="checkbox" id="chkBroadcast" checked />
-              <span>Трансляция в комнату</span>
-            </label>
-          </div>
-          <div class="form-grid-2">
-            <label class="field">
-              <span>Имя героя</span>
-              <input type="text" id="inpHeroName" />
-            </label>
-            <label class="field">
-              <span>Класс</span>
-              <select id="selClass"></select>
-            </label>
-            <label class="field">
-              <span>Уровень (1–10)</span>
-              <input type="number" id="inpLevel" min="1" max="10" value="4" />
-            </label>
-            <label class="field">
-              <span>Макс. ОЗ / Макс. ОФ</span>
-              <div class="inline-pair">
-                <input type="number" id="inpMaxHp" min="1" max="200" value="28" />
-                <input type="number" id="inpMaxOf" min="1" max="40" value="9" />
-              </div>
-            </label>
-          </div>
-          <div class="attrs-grid" id="attrsGrid"></div>
-          <div class="derived-strip" id="derivedStrip"></div>
-          <div class="form-actions">
-            <button id="btnExport" class="mini-btn">Экспорт JSON</button>
-            <button id="btnImport" class="mini-btn">Импорт JSON</button>
-            <input type="file" id="fileImport" accept=".json" hidden />
+          <div class="quick-grid ps-grid">
+            <button data-setps="0">Выкл</button>
+            <button data-setps="8">8</button>
+            <button data-setps="11">11</button>
+            <button data-setps="14">14</button>
+            <button data-setps="17">17</button>
+            <button data-setps="20">20</button>
           </div>
         </div>
-
-        <div class="card-box">
-          <div class="box-title-row">
-            <span>Журнал стола (Таро и броски)</span>
-            <button id="btnClearLog" class="mini-btn">Очистить</button>
-          </div>
-          <div id="tableLog" class="table-log"></div>
-        </div>
-      </section>
+      </div>
     </main>
-
-    <!-- 3D Card Showcase / Play Modal -->
-    <div id="cardModal" class="modal-backdrop" hidden>
-      <div class="modal-stage">
-        <button id="btnCloseModal" class="modal-close" aria-label="Закрыть">✕</button>
-        <div class="flip-scene" id="flipScene">
-          <div class="flip-card" id="flipCard">
-            <div class="tarot-face tarot-front" id="cardFaceFront"></div>
-            <div class="tarot-face tarot-back" id="cardFaceBack"></div>
-          </div>
-        </div>
-        <div class="modal-actions" id="modalActions"></div>
-      </div>
-    </div>
-
-    <!-- Discard Viewer Modal -->
-    <div id="discardModal" class="modal-backdrop" hidden>
-      <div class="modal-sheet">
-        <div class="box-title-row">
-          <span id="discardTitle">Сброс</span>
-          <button id="btnCloseDiscard" class="mini-btn">Закрыть</button>
-        </div>
-        <div id="discardList" class="discard-list"></div>
-      </div>
-    </div>
-
-    <!-- Will Break Alert Modal -->
-    <div id="breakModal" class="modal-backdrop break-backdrop" hidden>
-      <div class="modal-sheet break-sheet">
-        <div class="break-title">⚡ СРЫВ ВОЛИ</div>
-        <p id="breakText">ПН достиг Предела Срыва! Активный Старший Аркан переворачивается в Обратный Срыв, герой получает состояние <b>Сломан</b>.</p>
-        <div class="break-actions">
-          <button id="btnBreakAnchor" class="btn-primary">Потратить 1 Очко Якоря (сбросить 4 ПН)</button>
-          <button id="btnBreakAccept" class="btn-ghost">Принять Срыв Воли</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Flying Animation Layer -->
-    <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
   </div>
 
   <script type="module" src="app.js"></script>
