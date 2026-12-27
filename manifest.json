@@ -1,14 +1,14 @@
 {
   "name": "Порог Аркана — Таро и 2к10",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "manifest_version": 1,
   "description": "Анимированная рука Таро (56+22 карты), цветные 2к10 Резонанс, ресурсы и синхронизация со столом.",
   "author": "Порог Аркана",
-  "icon": "icon.svg",
+  "icon": "/super-tribble/icon.svg",
   "action": {
     "title": "Порог Аркана: Таро и 2к10",
-    "icon": "icon.svg",
-    "popover": "index.html",
+    "icon": "/super-tribble/icon.svg",
+    "popover": "/super-tribble/",
     "width": 460,
     "height": 760
   }
