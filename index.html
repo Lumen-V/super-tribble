@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Порог Аркана — Таро и 2к10 Резонанс</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.svg" alt="" class="brand-icon" />
+        <div class="brand-meta">
+          <div class="brand-title">Порог Аркана</div>
+          <div class="brand-sub" id="heroSummary">Йонас · Плетельщик ур. 4</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="connBadge" class="conn-badge conn-local" title="Режим подключения">Локально</span>
+        <button id="btnAudio" class="icon-btn" title="Звук включён / выключен" aria-label="Звук">🔊</button>
+        <button id="btnExpand" class="icon-btn" title="Открыть крупнее / в новой вкладке" aria-label="Развернуть">⤢</button>
+      </div>
+    </header>
+
+    <!-- Live Broadcast Toast (from room players / own plays) -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <!-- Compact Resource Strip -->
+    <section class="resource-strip" aria-label="Ресурсы героя">
+      <div class="res-pill res-za" title="Заряды Аркана (обнуляются после боя)">
+        <span class="res-label">ЗА</span>
+        <div class="res-ctrl">
+          <button data-res="za" data-d="-1" aria-label="Минус ЗА">−</button>
+          <strong id="valZa">1/5</strong>
+          <button data-res="za" data-d="1" aria-label="Плюс ЗА">+</button>
+        </div>
+      </div>
+      <div class="res-pill res-of" title="Очки Фокуса">
+        <span class="res-label">ОФ</span>
+        <div class="res-ctrl">
+          <button data-res="of" data-d="-1" aria-label="Минус ОФ">−</button>
+          <strong id="valOf">9/9</strong>
+          <button data-res="of" data-d="1" aria-label="Плюс ОФ">+</button>
+        </div>
+      </div>
+      <div class="res-pill res-hp" title="Очки Здоровья">
+        <span class="res-label">ОЗ</span>
+        <div class="res-ctrl">
+          <button data-res="hp" data-d="-1" aria-label="Минус ОЗ">−</button>
+          <strong id="valHp">28/28</strong>
+          <button data-res="hp" data-d="1" aria-label="Плюс ОЗ">+</button>
+        </div>
+      </div>
+      <div class="res-pill res-pn" id="pillPn" title="Психическое Напряжение / Предел Срыва">
+        <span class="res-label">ПН</span>
+        <div class="res-ctrl">
+          <button data-res="pn" data-d="-1" aria-label="Минус ПН">−</button>
+          <strong id="valPn">0/16</strong>
+          <button data-res="pn" data-d="1" aria-label="Плюс ПН">+</button>
+        </div>
+      </div>
+      <div class="res-pill res-anchor" title="Очки Якоря (макс. Ступень + 1)">
+        <span class="res-label">Якоря</span>
+        <div class="res-ctrl">
+          <button data-res="anchor" data-d="-1" aria-label="Минус Якорь">−</button>
+          <strong id="valAnchor">2/3</strong>
+          <button data-res="anchor" data-d="1" aria-label="Плюс Якорь">+</button>
+        </div>
+      </div>
+      <button id="btnMajorChip" class="major-chip" title="Открыть Старший Аркан">
+        <span class="major-chip-num" id="chipMajorNum">I</span>
+        <span class="major-chip-name" id="chipMajorName">Маг</span>
+        <span class="major-chip-rank" id="chipMajorRank">Р3</span>
+      </button>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="hand" role="tab" aria-selected="true">🎴 Рука</button>
+      <button class="tab" data-tab="dice" role="tab" aria-selected="false">🎲 Кубики</button>
+      <button class="tab" data-tab="deck" role="tab" aria-selected="false">🃠 Колода</button>
+      <button class="tab" data-tab="log" role="tab" aria-selected="false">📜 Стол</button>
+    </nav>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-panels">
+      <!-- TAB 1: HAND & DECK -->
+      <section id="tab-hand" class="panel active">
+        <!-- Quick status bar -->
+        <div class="hand-meta-row">
+          <label class="toggle-chip" title="1 раз за раунд карта Профильной масти в Прямом положении стоит на 1 ЗА меньше">
+            <input type="checkbox" id="chkDiscount" checked />
+            <span>Скидка <b id="primarySuitName">Жезлы</b> (−1 ЗА)</span>
+          </label>
+          <div class="hand-quick-btns">
+            <button id="btnEndFight" class="mini-btn" title="Конец боя: ЗА→1, сброс счётчика перетасовок">Конец боя</button>
+            <button id="btnFullRest" class="mini-btn mini-btn-gold" title="Полный отдых: ОЗ и ОФ на макс., ПН −(4+ВОЛ), +1 Очко Якоря">Отдых</button>
+          </div>
+        </div>
+
+        <!-- Fanned Hand Table -->
+        <div class="felt-table" id="feltTable">
+          <div class="hand-stage-header">
+            <span id="handCountLabel">В руке: <b>0 / 4</b></span>
+            <span class="hand-hint">Нажмите на карту для выбора</span>
+          </div>
+          <div id="handFan" class="hand-fan" aria-label="Карты в руке"></div>
+          <div id="handEmpty" class="hand-empty">
+            <p>Рука пуста — возьмите стартовую руку или доберите карту из колоды.</p>
+          </div>
+        </div>
+
+        <!-- Deck & Discard Controls -->
+        <div class="deck-dock">
+          <button id="btnDraw" class="deck-pile" title="Взять 1 карту из колоды (1 Манёвр)">
+            <div class="pile-stack" id="deckStack">
+              <div class="pile-card pile-card-3"></div>
+              <div class="pile-card pile-card-2"></div>
+              <div class="pile-card pile-card-1">
+                <span class="pile-sigil">✦</span>
+                <span class="pile-count" id="deckCount">16</span>
+              </div>
+            </div>
+            <span class="pile-label">Взять карту</span>
+          </button>
+
+          <div class="dock-center">
+            <button id="btnOpeningHand" class="btn-primary btn-sm">Стартовая рука (3)</button>
+            <button id="btnShuffle" class="btn-ghost btn-sm">Перетасовать сброс</button>
+            <div class="dock-note" id="shuffleNote">Перетасовка 1-я бесплатна</div>
+          </div>
+
+          <button id="btnOpenDiscard" class="deck-pile discard-pile" title="Посмотреть сброс">
+            <div class="pile-stack">
+              <div class="pile-card pile-discard">
+                <span class="pile-sigil">↺</span>
+                <span class="pile-count" id="discardCount">0</span>
+              </div>
+            </div>
+            <span class="pile-label">Сброс</span>
+          </button>
+        </div>
+
+        <!-- Active Major Arcana Mini Banner -->
+        <div class="major-banner" id="majorBanner">
+          <div class="major-banner-left">
+            <div class="major-roman" id="bannerMajorNum">I</div>
+            <div>
+              <div class="major-title" id="bannerMajorTitle">Маг · «Искусство претворения»</div>
+              <div class="major-sub" id="bannerMajorPhases">Ранг 3 · Искра + Резонанс</div>
+            </div>
+          </div>
+          <div class="major-banner-actions">
+            <button id="btnToggleMajorRev" class="mini-btn">Прямой</button>
+            <button id="btnInspectMajor" class="mini-btn mini-btn-gold">Карта</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COLORED DICE (2к10 РЕЗОНАНС) -->
+      <section id="tab-dice" class="panel">
+        <!-- Dice Stage -->
+        <div class="dice-arena" id="diceArena">
+          <div class="dice-arena-glow" id="diceGlow"></div>
+          <div class="dice-row" id="diceRow">
+            <!-- Rendered by JS: SVG d10 dice -->
+          </div>
+          <div class="dice-result-box" id="diceResultBox">
+            <div class="dice-outcome-tag" id="diceOutcomeTag">Готово к броску</div>
+            <div class="dice-math" id="diceMath">Выберите навык или бонус и нажмите «Бросить 2к10»</div>
+            <div class="dice-extra-actions" id="diceExtraActions"></div>
+          </div>
+        </div>
+
+        <!-- Roll Controls -->
+        <div class="card-box">
+          <div class="mode-seg" role="group" aria-label="Режим броска">
+            <button class="seg-btn" data-mode="dis">Помеха (3к10 ↓)</button>
+            <button class="seg-btn active" data-mode="normal">Обычный (2к10)</button>
+            <button class="seg-btn" data-mode="adv">Преимущество (3к10 ↑)</button>
+          </div>
+
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Навык / проверка</span>
+              <select id="selSkill"></select>
+            </label>
+            <label class="field">
+              <span>Ситуац. бонус</span>
+              <input type="number" id="inpMod" value="0" min="-15" max="25" />
+            </label>
+          </div>
+
+          <div class="ps-row">
+            <span class="ps-title">ПС:</span>
+            <button class="ps-chip" data-ps="8">8</button>
+            <button class="ps-chip" data-ps="11">11</button>
+            <button class="ps-chip active" data-ps="14">14</button>
+            <button class="ps-chip" data-ps="17">17</button>
+            <button class="ps-chip" data-ps="20">20</button>
+            <button class="ps-chip" data-ps="23">23</button>
+            <input type="number" id="inpPs" class="ps-input" value="14" min="1" max="40" aria-label="Свой ПС" />
+          </div>
+
+          <button id="btnRoll2d10" class="btn-primary btn-roll">
+            🎲 Бросить <span id="rollBtnLabel">2к10 Резонанс</span>
+          </button>
+        </div>
+
+        <!-- Dice Color Customization -->
+        <div class="card-box">
+          <div class="box-title-row">
+            <span>Цвета кубиков</span>
+            <div class="palette-row" id="paletteRow"></div>
+          </div>
+          <div class="color-pickers">
+            <label class="cpick">
+              <input type="color" id="clrYav" value="#f2c96b" />
+              <span>Кость Яви</span>
+            </label>
+            <label class="cpick">
+              <input type="color" id="clrIzn" value="#6366f1" />
+              <span>Кость Изнанки</span>
+            </label>
+            <label class="cpick">
+              <input type="color" id="clrExtra" value="#14b8a6" />
+              <span>3-я кость</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Polyhedral Damage / Utility Dice -->
+        <div class="card-box">
+          <div class="box-title-row">
+            <span>Свободные кости (урон, лечение, Таро)</span>
+            <div class="poly-cfg">
+              <input type="number" id="inpPolyCount" value="1" min="1" max="8" class="mini-num" aria-label="Кол-во костей" />
+              <span>×</span>
+              <input type="color" id="clrPoly" value="#f97316" class="mini-color" title="Цвет свободных костей" />
+            </div>
+          </div>
+          <div class="poly-btns">
+            <button class="poly-btn" data-sides="4">к4</button>
+            <button class="poly-btn" data-sides="6">к6</button>
+            <button class="poly-btn" data-sides="8">к8</button>
+            <button class="poly-btn" data-sides="10">к10</button>
+            <button class="poly-btn" data-sides="12">к12</button>
+            <button class="poly-btn" data-sides="20">к20</button>
+          </div>
+          <div id="polyResult" class="poly-result"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DECKBUILDER & MAJOR ARCANA -->
+      <section id="tab-deck" class="panel">
+        <!-- Preset Loader -->
+        <div class="card-box">
+          <div class="box-title-row"><span>Быстрые готовые герои</span></div>
+          <div class="preset-row" id="presetRow"></div>
+        </div>
+
+        <!-- Major Arcana Manager -->
+        <div class="card-box">
+          <div class="box-title-row">
+            <span>Ключевой Старший Аркан</span>
+            <span id="majorUnlockBadge" class="tiny-badge">Искра · Резонанс</span>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Аркан (22 карты)</span>
+              <select id="selMajor"></select>
+            </label>
+            <label class="field">
+              <span>Ранг Постижения (1–5)</span>
+              <select id="selMajorRank">
+                <option value="1">Ранг 1 — Искра</option>
+                <option value="2">Ранг 2 — Искра (+1 проверка)</option>
+                <option value="3">Ранг 3 — Резонанс</option>
+                <option value="4">Ранг 4 — Резонанс (−1 ПН/сцену)</option>
+                <option value="5">Ранг 5 — Венец</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <!-- Minor Arcana Deckbuilder -->
+        <div class="card-box">
+          <div class="box-title-row">
+            <span>Боевая Колода (12–20 карт)</span>
+            <span id="deckValidBadge" class="tiny-badge valid">16 / 20</span>
+          </div>
+          <div class="suit-counters" id="suitCounters"></div>
+          <div class="filter-bar">
+            <button class="f-pill active" data-suit="all">Все</button>
+            <button class="f-pill" data-suit="wands">Жезлы</button>
+            <button class="f-pill" data-suit="cups">Кубки</button>
+            <button class="f-pill" data-suit="swords">Мечи</button>
+            <button class="f-pill" data-suit="pentacles">Пентакли</button>
+            <button class="f-pill" data-suit="in">В колоде</button>
+          </div>
+          <input type="search" id="inpCardSearch" class="search-inp" placeholder="Поиск карты по названию или эффекту…" />
+          <div id="catalogList" class="catalog-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TABLE FEED & HERO SHEET -->
+      <section id="tab-log" class="panel">
+        <div class="card-box">
+          <div class="box-title-row">
+            <span>Персонаж</span>
+            <label class="toggle-chip">
+              <input type="checkbox" id="chkBroadcast" checked />
+              <span>Трансляция в комнату</span>
+            </label>
+          </div>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>Имя героя</span>
+              <input type="text" id="inpHeroName" />
+            </label>
+            <label class="field">
+              <span>Класс</span>
+              <select id="selClass"></select>
+            </label>
+            <label class="field">
+              <span>Уровень (1–10)</span>
+              <input type="number" id="inpLevel" min="1" max="10" value="4" />
+            </label>
+            <label class="field">
+              <span>Макс. ОЗ / Макс. ОФ</span>
+              <div class="inline-pair">
+                <input type="number" id="inpMaxHp" min="1" max="200" value="28" />
+                <input type="number" id="inpMaxOf" min="1" max="40" value="9" />
+              </div>
+            </label>
+          </div>
+          <div class="attrs-grid" id="attrsGrid"></div>
+          <div class="derived-strip" id="derivedStrip"></div>
+          <div class="form-actions">
+            <button id="btnExport" class="mini-btn">Экспорт JSON</button>
+            <button id="btnImport" class="mini-btn">Импорт JSON</button>
+            <input type="file" id="fileImport" accept=".json" hidden />
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="box-title-row">
+            <span>Журнал стола (Таро и броски)</span>
+            <button id="btnClearLog" class="mini-btn">Очистить</button>
+          </div>
+          <div id="tableLog" class="table-log"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3D Card Showcase / Play Modal -->
+    <div id="cardModal" class="modal-backdrop" hidden>
+      <div class="modal-stage">
+        <button id="btnCloseModal" class="modal-close" aria-label="Закрыть">✕</button>
+        <div class="flip-scene" id="flipScene">
+          <div class="flip-card" id="flipCard">
+            <div class="tarot-face tarot-front" id="cardFaceFront"></div>
+            <div class="tarot-face tarot-back" id="cardFaceBack"></div>
+          </div>
+        </div>
+        <div class="modal-actions" id="modalActions"></div>
+      </div>
+    </div>
+
+    <!-- Discard Viewer Modal -->
+    <div id="discardModal" class="modal-backdrop" hidden>
+      <div class="modal-sheet">
+        <div class="box-title-row">
+          <span id="discardTitle">Сброс</span>
+          <button id="btnCloseDiscard" class="mini-btn">Закрыть</button>
+        </div>
+        <div id="discardList" class="discard-list"></div>
+      </div>
+    </div>
+
+    <!-- Will Break Alert Modal -->
+    <div id="breakModal" class="modal-backdrop break-backdrop" hidden>
+      <div class="modal-sheet break-sheet">
+        <div class="break-title">⚡ СРЫВ ВОЛИ</div>
+        <p id="breakText">ПН достиг Предела Срыва! Активный Старший Аркан переворачивается в Обратный Срыв, герой получает состояние <b>Сломан</b>.</p>
+        <div class="break-actions">
+          <button id="btnBreakAnchor" class="btn-primary">Потратить 1 Очко Якоря (сбросить 4 ПН)</button>
+          <button id="btnBreakAccept" class="btn-ghost">Принять Срыв Воли</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flying Animation Layer -->
+    <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
