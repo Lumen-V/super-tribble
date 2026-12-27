@@ -264,22 +264,87 @@ html, body {
   color: #e2e8f0;
 }
 
-.pool-line {
+.pool-dock {
   position: absolute;
   bottom: 8px;
   left: 8px;
   right: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 12;
+  pointer-events: none;
+}
+.pool-line {
   text-align: center;
   font-size: 11px;
-  color: rgba(226, 232, 240, 0.62);
+  color: rgba(226, 232, 240, 0.72);
   pointer-events: none;
-  z-index: 8;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
 }
+.staged-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: auto;
+  max-width: 100%;
+}
+.staged-chips[hidden] { display: none; }
+.schip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.12s;
+}
+.schip:hover { transform: scale(1.08); filter: brightness(1.15); }
+.dock-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.dock-actions[hidden] { display: none; }
+.roll-now-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 22px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #f3d280 0%, #c98f32 100%);
+  color: #161108;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 14px rgba(243, 210, 128, 0.35);
+  transition: transform 0.12s, filter 0.12s;
+}
+.roll-now-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.roll-now-btn:active { transform: translateY(1px) scale(0.97); }
+.roll-now-btn.is-adv { background: linear-gradient(135deg, #34d399 0%, #059669 100%); color: #052e16; }
+.roll-now-btn.is-dis { background: linear-gradient(135deg, #f87171 0%, #b91c1c 100%); color: #fff; }
+.clear-pool-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(24, 27, 34, 0.88);
+  color: #e5e7eb;
+  font-size: 12px;
+  cursor: pointer;
+}
+.clear-pool-btn:hover { background: rgba(239, 68, 68, 0.35); border-color: #f87171; }
 
 .peer-toast {
   position: absolute;
-  bottom: 30px;
+  bottom: 72px;
   left: 10px;
   right: 10px;
   background: rgba(15, 18, 24, 0.92);
